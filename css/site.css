@@ -118,17 +118,50 @@ html.lenis, html.lenis body { height: auto; }
   text-wrap: balance;
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: the unveiling ---------- */
 
-.hero {
-  position: relative; isolation: isolate; overflow: hidden;
-  min-height: 92vh; min-height: 92svh;
-  display: flex; flex-direction: column; justify-content: center;
-  padding-top: var(--header-h); padding-bottom: clamp(36px, 6vh, 64px);
+.uv { position: relative; height: 290vh; }
+.uv__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.uv__layer { position: absolute; inset: 0; display: flex; align-items: center; isolation: isolate; }
+.uv__content { position: relative; padding-top: var(--header-h); }
+
+.uv__page { background: var(--base); }
+.uv__curtain {
+  background: var(--deep); color: var(--on-deep);
+  clip-path: inset(0 0 var(--lift, 100%) 0 round 0 0 50% 50% / 0 0 var(--curve, 0px) var(--curve, 0px));
+  will-change: clip-path;
 }
-.hero > .wrap { position: relative; }
+.uv__curtain .uv__fade { visibility: hidden; }
 
-/* Construction drawing behind the headline */
+.uv__title {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(3.75rem, 0.6rem + 9vw, 10.25rem);
+  line-height: .9; letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 72;
+}
+.uv__l1, .uv__l2 { display: block; }
+.uv__l1 { width: fit-content; transform-origin: 50% 50%; white-space: nowrap; }
+.uv__m { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.uv__w { display: inline-block; will-change: transform; }
+
+.hero__lede {
+  margin-top: clamp(28px, 4vw, 44px);
+  max-width: 36ch;
+  font-size: clamp(1.0625rem, .95rem + .45vw, 1.3125rem);
+  line-height: 1.5; color: var(--muted);
+}
+.uv__cta { margin-top: 28px; }
+
+.uv__cue {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  font-size: .8125rem; color: var(--on-deep-muted); opacity: var(--cue, 1);
+}
+.uv__cue i { width: 1px; height: 40px; background: rgba(238, 241, 234, .18); position: relative; overflow: hidden; }
+.uv__cue i::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--mint); animation: cue 2s var(--ease) infinite; }
+@keyframes cue { to { top: 100%; } }
+
+/* Construction drawing behind the revealed headline */
 .hero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .hero__cols {
   position: absolute; inset: 0; margin-inline: auto;
@@ -141,57 +174,55 @@ html.lenis, html.lenis body { height: auto; }
   background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 12 - 1px), rgba(28, 36, 32, .05) calc(100% / 12 - 1px) calc(100% / 12));
 }
 .hero__mark {
-  position: absolute; top: 50%; left: 73%;
+  position: absolute; top: 50%; left: 81%;
   height: min(100vh, 920px); width: auto; aspect-ratio: 200 / 148;
-  transform: translate3d(-49%, calc(-50% + var(--hy, 0px)), 0) rotate(var(--hr, 0deg));
+  transform: translate3d(-49%, -46%, 0);
   overflow: visible;
 }
 /* stroke widths are in drawing units: 0.17 is about one screen pixel at desktop size */
 .hm-guide { stroke: rgba(28, 36, 32, .11); stroke-width: .17; }
 .hm-dim { stroke: rgba(28, 36, 32, .2); stroke-width: .17; }
 .hm-dash { stroke-dasharray: 1 1; }
-.hm-mark { stroke: var(--forest); stroke-width: .28; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+.hm-mark { stroke: var(--forest); stroke-width: .28; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
 .hm-dots circle { fill: var(--mint); stroke: var(--forest); stroke-width: .17; }
 
-.js .hero__mark [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hm-draw 1.8s var(--ease) forwards; }
-.js .hm-dash { opacity: 0; animation: hm-fade 1.2s var(--ease) .5s forwards; }
-@keyframes hm-fade { to { opacity: 1; } }
-.js .hm-guide [pathLength] { animation-duration: 2.2s; }
-.js .hm-dim [pathLength] { animation-delay: .35s; }
-.js .hm-mark [pathLength] { animation-delay: .7s; animation-duration: 2s; }
-.js .hm-mark path:nth-child(2) { animation-delay: 1.4s; }
-.js .hm-mark path:nth-child(3) { animation-delay: 1.6s; }
-.js .hm-dots circle { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0); animation: hm-dot .5s var(--ease) forwards; animation-delay: 2.1s; }
-.js .hm-dots circle:nth-child(2n) { animation-delay: 2.25s; }
+/* The drawing waits under the curtain and draws itself as it is revealed */
+.js .hero__mark [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.js .hm-dash { opacity: 0; }
+.js .hm-dots circle { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0); }
+.is-drawn .hero__mark [pathLength] { animation: hm-draw 1.8s var(--ease) forwards; }
+.is-drawn .hm-dash { animation: hm-fade 1.2s var(--ease) .4s forwards; }
+.is-drawn .hm-guide [pathLength] { animation-duration: 2.2s; }
+.is-drawn .hm-dim [pathLength] { animation-delay: .25s; }
+.is-drawn .hm-mark [pathLength] { animation-delay: .5s; animation-duration: 2s; }
+.is-drawn .hm-mark path:nth-child(2) { animation-delay: 1.1s; }
+.is-drawn .hm-mark path:nth-child(3) { animation-delay: 1.3s; }
+.is-drawn .hm-dots circle { animation: hm-dot .5s var(--ease) 1.8s forwards; }
+.is-drawn .hm-dots circle:nth-child(2n) { animation-delay: 1.95s; }
 @keyframes hm-draw { to { stroke-dashoffset: 0; } }
+@keyframes hm-fade { to { opacity: 1; } }
 @keyframes hm-dot { to { opacity: 1; transform: scale(1); } }
-.js .hero__title, .js .hero__lede { animation: hero-in 1s var(--ease) both; }
-.js .hero__lede { animation-delay: .15s; }
-@keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
-.hero__title {
-  font-family: var(--serif); font-weight: 400;
-  font-size: clamp(3.25rem, 1.6rem + 6.4vw, 7.5rem);
-  line-height: .98; letter-spacing: -0.03em;
-  font-variation-settings: "opsz" 72;
-  max-width: 12ch;
-  text-wrap: balance;
-}
-.hero__lede {
-  margin-top: clamp(20px, 3vw, 32px);
-  max-width: 34ch;
-  font-size: clamp(1.125rem, 1rem + .45vw, 1.375rem);
-  line-height: 1.45; color: var(--muted);
-}
 
 @media (max-width: 760px) {
   :root { --header-h: 60px; }
-  .hero { min-height: 94svh; justify-content: flex-start; padding-top: calc(var(--header-h) + 72px); }
-  .hero__mark { top: auto; bottom: 2%; left: 74%; height: 46svh; transform: translate3d(-49%, var(--hy, 0px), 0) rotate(var(--hr, 0deg)); }
+  .uv { height: 250vh; }
+  .uv__layer { align-items: flex-start; }
+  .uv__content { padding-top: calc(var(--header-h) + 13svh); }
+  .uv__title { font-size: clamp(3.6rem, 19vw, 5.5rem); line-height: .92; }
+  .hero__mark { top: auto; bottom: 0; left: 74%; height: 40svh; transform: translate3d(-49%, 0, 0); }
   .hm-guide, .hm-dim, .hm-dots circle { stroke-width: .26; }
-  .hm-mark { stroke-width: .4; }
-  .hm-mark { opacity: .4; }
+  .hm-mark { stroke-width: .4; opacity: .4; }
   .hero__cols::before { background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 4 - 1px), rgba(28, 36, 32, .05) calc(100% / 4 - 1px) calc(100% / 4)); }
 }
+
+/* Reduced motion and no script: the finished, revealed hero */
+.uv.is-static { height: auto; }
+.uv.is-static .uv__stage { position: relative; height: auto; min-height: 100svh; }
+.uv.is-static .uv__page { position: relative; min-height: 100svh; padding-bottom: 48px; }
+.uv.is-static .uv__curtain { display: none; }
+html:not(.js) .uv { height: auto; }
+html:not(.js) .uv__stage { position: relative; min-height: 100svh; }
+html:not(.js) .uv__curtain { display: none; }
 
 /* ---------- Sections ---------- */
 
@@ -380,6 +411,6 @@ html.lenis, html.lenis body { height: auto; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .btn, .link, .topbar { transition: none; }
   .faq details::details-content { transition: none; }
-  .js .hero__mark [pathLength], .js .hm-dots circle, .js .hero__title, .js .hero__lede { animation: none; stroke-dashoffset: 0; opacity: 1; transform: none; }
-  .js .hm-dash { animation: none; opacity: 1; }
+  .js .hero__mark [pathLength], .js .hm-dots circle, .js .hm-dash { animation: none !important; stroke-dashoffset: 0; opacity: 1; transform: none; }
+  .uv__cue i::after { animation: none; }
 }

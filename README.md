@@ -12,5 +12,5 @@ A static site: `index.html`, `css/`, `js/` and `assets/`. There is no build step
 
 - Colours come from the logo kit: forest `#1F3D2B` for buttons and mint `#8FD3B6` for markers and the button in the dark section.
 - Fonts are self-hosted in `assets/fonts` (Newsreader, Hanken Grotesk, plus the concept-site fonts).
-- The hero's "exploded build" is plain HTML in `index.html` (the `xp` section), styled in `css/explode.css` and driven by scroll in `js/main.js`. One page for "Your business" tilts apart into five layers, is restyled for a builder, a roofer and a clinic, then snaps back together. Its artwork is simple placeholder SVG (the `<symbol>` sprite at the end of `index.html`).
-- Smooth scrolling uses Lenis (`js/lenis.min.js`, MIT). Visitors who prefer reduced motion get native scrolling, no fades, and the exploded view as a single still.
+- The hero is "the unveiling": the page opens under a deep green curtain with "See it" set large. Scrolling lifts the curtain and sets the full line, "See it before you pay.", over a line drawing of the Oakmint mark. The markup is the `uv` section in `index.html`; the timeline is in `js/main.js`.
+- Smooth scrolling uses Lenis (`js/lenis.min.js`, MIT). Visitors who prefer reduced motion get native scrolling, no fades, and the finished hero without the curtain.
