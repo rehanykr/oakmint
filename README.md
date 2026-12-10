@@ -12,5 +12,5 @@ A static site: `index.html`, `css/`, `js/` and `assets/`. There is no build step
 
 - Colours come from the logo kit: forest `#1F3D2B` for buttons and mint `#8FD3B6` for markers and the button in the dark section.
 - Fonts are self-hosted in `assets/fonts` (Newsreader, Hanken Grotesk, plus the concept-site fonts).
-- The three concept sites in the showcase are plain HTML in `index.html`, styled in `css/concepts.css`. Their artwork is simple placeholder SVG (the `<symbol>` sprite at the end of `index.html`), ready to swap for photography.
-- Smooth scrolling uses Lenis (`js/lenis.min.js`, MIT). Visitors who prefer reduced motion get native scrolling, no fades, and the concepts as still frames.
+- The hero's "exploded build" is plain HTML in `index.html` (the `xp` section), styled in `css/explode.css` and driven by scroll in `js/main.js`. One page for "Your business" tilts apart into five layers, is restyled for a builder, a roofer and a clinic, then snaps back together. Its artwork is simple placeholder SVG (the `<symbol>` sprite at the end of `index.html`).
+- Smooth scrolling uses Lenis (`js/lenis.min.js`, MIT). Visitors who prefer reduced motion get native scrolling, no fades, and the exploded view as a single still.

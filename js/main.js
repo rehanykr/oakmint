@@ -2,8 +2,6 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phoneQuery = window.matchMedia('(max-width: 760px)');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const easeInOut = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
-  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
   /* ---------- Smooth scrolling ---------- */
   let lenis = null;
@@ -42,150 +40,116 @@
     reveals.forEach((el) => io.observe(el));
   }
 
-  /* ---------- Showcase ---------- */
-  const showcase = document.getElementById('showcase');
-  const frame = document.getElementById('frame');
-  const screen = document.getElementById('screen');
-  const sites = Array.from(screen.querySelectorAll('.site'));
-  const pages = sites.map((s) => s.querySelector('.site__page'));
-  const captionEl = showcase.querySelector('[data-caption]');
-  const countEl = showcase.querySelector('[data-count]');
-  const urlEl = frame.querySelector('[data-url]');
-  const bars = Array.from(showcase.querySelectorAll('.caption__bars b'));
-  const N = sites.length;
+  /* ---------- Exploded build ---------- */
+  const xp = document.getElementById('showcase');
+  const scene = document.getElementById('xp-scene');
+  const page = document.getElementById('xp-page');
+  const layers = Array.from(page.querySelectorAll('.xl'));
+  const variants = layers.map((l) => Array.from(l.querySelectorAll('.xv')));
+  const legend = Array.from(xp.querySelectorAll('[data-legend]'));
+  const tradeEl = xp.querySelector('[data-trade]');
+  const swatchEl = xp.querySelector('[data-swatch]');
+  const THEMES = [
+    { trade: 'Styled for a builder', swatch: '#9E5B3F' },
+    { trade: 'Styled for a roofer', swatch: '#C46A32' },
+    { trade: 'Styled for a clinic', swatch: '#B9786F' },
+  ];
+  const L = layers.length;
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const ramp = (p, a, b) => clamp((p - a) / (b - a));
 
-  const fitPage = (page, scr) => {
-    const pageW = phoneQuery.matches ? 390 : 1280;
-    page.style.setProperty('--page-w', pageW + 'px');
-    const s = scr.clientWidth / pageW;
-    return s;
+  // Timeline (0..1 across the pinned scroll)
+  const EXPLODE = [0.06, 0.24];
+  const PASSES = [0.30, 0.54];      // start of each redesign
+  const STAGGER = 0.024, WIPE = 0.075;
+  const COLLAPSE = [0.78, 0.94];
+
+  let m = { top: 0, dist: 1, base: 1, phone: false, vh: window.innerHeight };
+
+  const measure = () => {
+    const phone = phoneQuery.matches;
+    const pw = phone ? 390 : 1000, ph = phone ? 690 : 625;
+    page.style.setProperty('--pw', pw + 'px');
+    page.style.setProperty('--ph', ph + 'px');
+    const base = Math.min(scene.clientWidth / pw, scene.clientHeight / ph);
+    const rect = xp.getBoundingClientRect();
+    const stageH = xp.querySelector('.xp__stage').offsetHeight;
+    m = { top: rect.top + scrollY(), dist: Math.max(1, xp.offsetHeight - stageH), base, phone, vh: window.innerHeight };
+    current = -1;
+  };
+
+  let current = -1, themeShown = 0;
+
+  const render = (p) => {
+    const e = smooth(ramp(p, EXPLODE[0], EXPLODE[1])) * (1 - smooth(ramp(p, COLLAPSE[0], COLLAPSE[1])));
+    const rx = (m.phone ? 50 : 56) * e;
+    const rz = (m.phone ? -24 : -34) * e;
+    const s = m.base * (m.phone ? 0.94 - 0.28 * e : 0.92 - 0.24 * e);
+    const lift = (m.phone ? 40 : 24) * e;
+    page.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${s.toFixed(4)}) rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+    page.style.setProperty('--e', e.toFixed(3));
+    const gap = (m.phone ? 80 : 110) * e;
+
+    let activeLayer = -1, theme = 0;
+    for (let i = 0; i < L; i++) {
+      layers[i].style.transform = `translate3d(0, 0, ${(i * gap).toFixed(1)}px)`;
+      const v = variants[i];
+      let wipeNow = -1;
+      // Each redesign wipes through the stack from the bottom layer up.
+      for (let k = 0; k < PASSES.length; k++) {
+        const w = smooth(ramp(p, PASSES[k] + i * STAGGER, PASSES[k] + i * STAGGER + WIPE));
+        const incoming = v[k + 1], outgoing = v[k];
+        incoming.style.clipPath = w >= 1 ? 'none' : `inset(0 ${((1 - w) * 100).toFixed(2)}% 0 0)`;
+        if (w > 0 && w < 1) { wipeNow = w; activeLayer = i; }
+        // the outgoing face sits underneath and is hidden once fully covered
+        outgoing.style.visibility = w >= 1 ? 'hidden' : 'visible';
+        if (i === 3 && w > 0.5) theme = k + 1;
+      }
+      const li = legend.find((el) => +el.dataset.legend === i);
+      if (li) {
+        li.classList.toggle('is-active', wipeNow >= 0);
+        li.style.setProperty('--w', wipeNow >= 0 ? wipeNow.toFixed(3) : '0');
+      }
+    }
+    xp.style.setProperty('--legend', e.toFixed(3));
+
+    if (theme !== themeShown) {
+      themeShown = theme;
+      swatchEl.style.setProperty('--sw', THEMES[theme].swatch);
+      tradeEl.classList.add('is-swapping');
+      clearTimeout(render.t);
+      render.t = setTimeout(() => { tradeEl.textContent = THEMES[themeShown].trade; tradeEl.classList.remove('is-swapping'); }, 160);
+    }
   };
 
   if (reduceMotion) {
-    // Still images: one frame per concept, showing the top of each site.
-    const holder = document.getElementById('showcase-static');
-    const wrap = document.createElement('div');
-    wrap.className = 'wrap';
-    sites.forEach((site) => {
-      const fig = document.createElement('figure');
-      const f = frame.cloneNode(true);
-      f.removeAttribute('id');
-      const scr = f.querySelector('.frame__screen');
-      scr.removeAttribute('id');
-      scr.innerHTML = '';
-      const clone = site.cloneNode(true);
-      scr.appendChild(clone);
-      f.querySelector('[data-url]').textContent = site.dataset.url;
-      scr.style.setProperty('--status', site.dataset.status);
-      const cap = document.createElement('figcaption');
-      cap.textContent = site.dataset.name;
-      fig.append(f, cap);
-      wrap.appendChild(fig);
-    });
-    holder.appendChild(wrap);
-    holder.hidden = false;
-    showcase.classList.add('is-static');
-    const fitAll = () => holder.querySelectorAll('.frame__screen').forEach((scr) => {
-      const page = scr.querySelector('.site__page');
-      page.style.setProperty('--s', fitPage(page, scr));
-    });
-    fitAll();
-    window.addEventListener('resize', fitAll);
+    xp.classList.add('is-static');
+    const still = () => { measure(); render(0.27); };
+    still();
+    window.addEventListener('resize', still);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(still);
     const onScroll = () => { updateTopbar(window.scrollY); updateTopbarTone(); };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return;
   }
 
-  let m = { top: 0, dist: 1, screenH: 1, scale: 1, travel: [], vh: window.innerHeight };
-
-  const measure = () => {
-    const scale = fitPage(pages[0], screen);
-    pages.forEach((p) => {
-      p.style.setProperty('--page-w', phoneQuery.matches ? '390px' : '1280px');
-    });
-    const screenH = sites[0].clientHeight;
-    const travel = pages.map((p) => Math.max(0, p.offsetHeight * scale - screenH));
-    const rect = showcase.getBoundingClientRect();
-    const top = rect.top + scrollY();
-    const stageH = showcase.querySelector('.showcase__stage').offsetHeight;
-    m = { top, dist: Math.max(1, showcase.offsetHeight - stageH), screenH, scale, travel, vh: window.innerHeight };
-    // Apply scale once; translation is added per frame.
-    current = -1; // force a redraw
-  };
-
-  // Timeline per concept (local time 0..1):
-  //   0.00–0.12 hold on the top of the page
-  //   0.12–0.80 the page scrolls itself
-  //   0.84–1.00 the next concept slides in over it
-  const HOLD = 0.12, SCROLL_END = 0.8, ENTER = 0.16;
-
-  let target = 0, current = -1, activeIndex = -1, introLast = -1;
-
-  const render = (p) => {
-    const seg = p * N;
-    let active = 0;
-    for (let i = 0; i < N; i++) {
-      const local = seg - i;
-      // entrance of this site (the first is always present)
-      const e = i === 0 ? 1 : easeOut(clamp((local + ENTER) / ENTER));
-      // its own page scroll
-      const s = easeInOut(clamp((local - HOLD) / (SCROLL_END - HOLD)));
-      const y = s * m.travel[i];
-      // the site underneath settles back slightly while the next one arrives
-      const next = i < N - 1 ? easeOut(clamp((local - (1 - ENTER)) / ENTER)) : 0;
-      const site = sites[i];
-      const offset = (1 - e) * m.screenH * 0.1;
-      const sc = 1 - next * 0.035;
-      site.style.opacity = e.toFixed(4);
-      site.style.visibility = e <= 0.001 || next >= 0.999 ? 'hidden' : 'visible';
-      site.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
-      pages[i].style.transform = `translate3d(0, ${(-y).toFixed(2)}px, 0) scale(${m.scale})`;
-      if (e >= 0.5) active = i;
-      if (bars[i]) bars[i].style.transform = `scaleX(${clamp(local).toFixed(4)})`;
-    }
-    if (active !== activeIndex) {
-      activeIndex = active;
-      const site = sites[active];
-      countEl.textContent = `${active + 1} / ${N}`;
-      urlEl.textContent = site.dataset.url;
-      screen.style.setProperty('--status', site.dataset.status);
-      captionEl.classList.add('is-swapping');
-      clearTimeout(render.t);
-      render.t = setTimeout(() => {
-        captionEl.textContent = site.dataset.name;
-        captionEl.classList.remove('is-swapping');
-      }, 180);
-    }
-  };
-
-  const renderIntro = (y) => {
-    // The frame grows gently into place as it rises toward the pin.
-    const r = clamp((y - (m.top - m.vh)) / m.vh);
-    const k = Math.round(easeOut(r) * 1000) / 1000;
-    if (k === introLast) return;
-    introLast = k;
-    frame.style.transform = `scale(${(0.94 + 0.06 * k).toFixed(4)})`;
-  };
-
   const tick = (time) => {
     if (lenis) lenis.raf(time);
     const y = scrollY();
     updateTopbar(y);
     updateTopbarTone();
-    target = clamp((y - m.top) / m.dist);
-    // Light damping keeps touch scrolling (which Lenis leaves native) smooth too.
+    const target = clamp((y - m.top) / m.dist);
     if (current < 0) current = target;
-    else current += (target - current) * (lenis && !lenis.isTouching ? 0.35 : 0.18);
+    else current += (target - current) * (lenis && !lenis.isTouching ? 0.3 : 0.16);
     if (Math.abs(target - current) < 0.00005) current = target;
     render(current);
-    renderIntro(y);
     requestAnimationFrame(tick);
   };
 
-  const remeasure = () => { measure(); render(clamp(current < 0 ? 0 : current)); };
+  const remeasure = () => measure();
   measure();
-  if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(screen);
+  if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(scene);
   window.addEventListener('resize', remeasure);
   phoneQuery.addEventListener?.('change', remeasure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
