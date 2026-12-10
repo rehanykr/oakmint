@@ -12,5 +12,5 @@ A static site: `index.html`, `css/`, `js/` and `assets/`. There is no build step
 
 - Colours come from the logo kit: forest `#1F3D2B` for buttons and mint `#8FD3B6` for markers and the button in the dark section.
 - Fonts are self-hosted in `assets/fonts` (Newsreader and Hanken Grotesk).
-- The hero is "the unveiling": the page opens under a deep green curtain with "See it" set large. Scrolling lifts the curtain and sets the full line, "See it before you pay.", over a line drawing of the Oakmint mark. The markup is the `uv` section in `index.html`; the timeline is in `js/main.js`.
-- Smooth scrolling uses Lenis (`js/lenis.min.js`, MIT). Visitors who prefer reduced motion get native scrolling, no fades, and the finished hero without the curtain.
+- The hero is a plain headline for now. A new hero idea is still to be chosen.
+- Smooth scrolling uses Lenis (`js/lenis.min.js`, MIT). Visitors who prefer reduced motion get native scrolling and no fades.
