@@ -55,6 +55,7 @@
     { trade: 'Styled for a clinic', swatch: '#B9786F' },
   ];
   const L = layers.length;
+  const heroMark = document.querySelector('.hero__mark');
   const smooth = (t) => t * t * (3 - 2 * t);
   const ramp = (p, a, b) => clamp((p - a) / (b - a));
 
@@ -139,6 +140,10 @@
     const y = scrollY();
     updateTopbar(y);
     updateTopbarTone();
+    if (y < m.vh * 1.2) {
+      heroMark.style.setProperty('--hy', (y * 0.18).toFixed(1) + 'px');
+      heroMark.style.setProperty('--hr', (y * 0.006).toFixed(2) + 'deg');
+    }
     const target = clamp((y - m.top) / m.dist);
     if (current < 0) current = target;
     else current += (target - current) * (lenis && !lenis.isTouching ? 0.3 : 0.16);
